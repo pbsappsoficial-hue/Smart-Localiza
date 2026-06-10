@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Smart Localiza</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: radial-gradient(ellipse at 30% 10%, #0b0e1a, #03050a);
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .app-container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(10, 14, 26, 0.6);
+            backdrop-filter: blur(14px);
+            border-radius: 64px;
+            padding: 2rem 2rem 2rem 2rem;
+            box-shadow: 0 35px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 210, 120, 0.25);
+            transition: all 0.2s;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #FFEFCF, #FFC896, #D6E6FF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .dual-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+            margin: 1.5rem 0 2rem 0;
+        }
+
+        .crack-card {
+            flex: 1;
+            min-width: 220px;
+            background: linear-gradient(145deg, #1b1f32, #0f1120);
+            border-radius: 48px;
+            padding: 2rem 1.2rem;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            border: 1px solid rgba(255, 200, 100, 0.5);
+            box-shadow: 0 25px 30px -15px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .crack-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: repeating-linear-gradient(
+                35deg,
+                rgba(210, 180, 100, 0.08) 0px,
+                rgba(210, 180, 100, 0.08) 2px,
+                transparent 2px,
+                transparent 14px
+            );
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .crack-card::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 25% 35%, rgba(255, 190, 70, 0.12) 0%, transparent 70%),
+                        repeating-linear-gradient(115deg, 
+                            rgba(200, 160, 70, 0.15) 0px,
+                            rgba(200, 160, 70, 0.15) 1px,
+                            transparent 1px,
+                            transparent 11px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .card-image {
+            width: 90px;
+            height: 90px;
+            object-fit: contain;
+            filter: drop-shadow(0 6px 12px rgba(0,0,0,0.5));
+            position: relative;
+            z-index: 2;
+            display: inline-block;
+            border-radius: 20px;
+            transition: transform 0.2s ease;
+        }
+
+        .card-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFF2DF, #FFDCA8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            position: relative;
+            z-index: 2;
+            margin-top: 12px;
+        }
+
+        .crack-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: #ffbc5e;
+            box-shadow: 0 32px 42px -12px black;
+            background: linear-gradient(145deg, #252d48, #12162b);
+        }
+        .crack-card:active {
+            transform: scale(0.96);
+            transition: 0.05s linear;
+        }
+
+        .footer {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #6f7c9e;
+        }
+
+        @media (max-width: 650px) {
+            .app-container {
+                padding: 1.3rem;
+            }
+            .dual-area {
+                gap: 1.2rem;
+                flex-direction: column;
+            }
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+            .card-image {
+                width: 75px;
+                height: 75px;
+            }
+            .card-name {
+                font-size: 1.1rem;
+            }
+        }
+
+        @keyframes crackGlow {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .crack-card {
+            animation: crackGlow 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero">
+        <h1>✦ SMART LOCALIZA ✦</h1>
+    </div>
+
+    <div class="dual-area">
+        <!-- QUADRADO 1 - LOCALIZADOR (GPS) -->
+        <div class="crack-card" id="cardLeft" data-url="https://www.google.com/android/find/?did=T_MvOY2Rjp1TKlHMceKqHihAyYXZ4BqLIvI-RGxZlxA%3D">
+            <img class="card-image" src="https://cdn-icons-png.flaticon.com/512/447/447031.png" alt="Localizador GPS" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2838/2838912.png'; this.onerror=null;">
+            <div class="card-name">Localizador</div>
+        </div>
+
+        <!-- QUADRADO 2 - CADEADO (BLOQUEIO REMOTO) -->
+        <div class="crack-card" id="cardRight" data-url="https://www.google.com/android/find/u/1/lock">
+            <img class="card-image" src="https://cdn-icons-png.flaticon.com/512/3064/3064197.png" alt="Cadeado bloqueio" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2972/2972715.png'; this.onerror=null;">
+            <div class="card-name">Bloqueio remoto</div>
+        </div>
+    </div>
+
+    <div class="footer">
+        ✦ ✦ ✦
+    </div>
+</div>
+
+<script>
+    // --------------------------------------------------------------
+    // APP SMART LOCALIZA
+    // 1 - Localizador (imagem GPS) + link Find My Device com did
+    // 2 - Bloqueio remoto (imagem cadeado) + link de bloqueio remoto lock
+    // Abre em nova aba/janela
+    // --------------------------------------------------------------
+
+    const cardLeft = document.getElementById('cardLeft');
+    const cardRight = document.getElementById('cardRight');
+
+    let leftUrl = cardLeft.getAttribute('data-url') || 'https://www.google.com/android/find/?did=T_MvOY2Rjp1TKlHMceKqHihAyYXZ4BqLIvI-RGxZlxA%3D';
+    let rightUrl = cardRight.getAttribute('data-url') || 'https://www.google.com/android/find/u/1/lock';
+
+    // Fallback das imagens
+    const leftImage = cardLeft.querySelector('.card-image');
+    if (leftImage) {
+        leftImage.addEventListener('error', function() {
+            this.src = 'https://cdn-icons-png.flaticon.com/512/2838/2838912.png';
+            this.onerror = null;
+        });
+    }
+
+    const rightImage = cardRight.querySelector('.card-image');
+    if (rightImage) {
+        rightImage.addEventListener('error', function() {
+            this.src = 'https://cdn-icons-png.flaticon.com/512/2972/2972715.png';
+            this.onerror = null;
+        });
+    }
+
+    function abrirNovaTela(url) {
+        if (!url) return;
+        let finalUrl = url.trim();
+        if (!finalUrl.startsWith('http://') && !finalUrl.startsWith('https://')) {
+            finalUrl = 'https://' + finalUrl;
+        }
+        
+        try {
+            let newWindow = window.open(finalUrl, '_blank', 'noopener,noreferrer');
+            if (!newWindow || newWindow.closed || typeof newWindow.closed === 'undefined') {
+                const fallbackLink = document.createElement('a');
+                fallbackLink.href = finalUrl;
+                fallbackLink.target = '_blank';
+                fallbackLink.rel = 'noopener noreferrer';
+                fallbackLink.style.position = 'absolute';
+                fallbackLink.style.left = '-9999px';
+                document.body.appendChild(fallbackLink);
+                fallbackLink.click();
+                setTimeout(() => {
+                    document.body.removeChild(fallbackLink);
+                }, 200);
+            }
+        } catch (err) {
+            const altLink = document.createElement('a');
+            altLink.href = finalUrl;
+            altLink.target = '_blank';
+            altLink.rel = 'noopener';
+            document.body.appendChild(altLink);
+            altLink.click();
+            document.body.removeChild(altLink);
+        }
+    }
+
+    function handleSquareClick(event, url) {
+        event.stopPropagation();
+        const targetCard = event.currentTarget;
+        targetCard.style.transform = 'scale(0.96)';
+        setTimeout(() => {
+            targetCard.style.transform = '';
+        }, 130);
+        
+        if (url) {
+            abrirNovaTela(url);
+            if (navigator.vibrate) navigator.vibrate(50);
+        }
+    }
+
+    function setupEvents() {
+        // Recriar elementos para evitar duplicação de eventos
+        const newLeft = cardLeft.cloneNode(true);
+        const newRight = cardRight.cloneNode(true);
+        cardLeft.parentNode.replaceChild(newLeft, cardLeft);
+        cardRight.parentNode.replaceChild(newRight, cardRight);
+        
+        const freshLeft = document.getElementById('cardLeft');
+        const freshRight = document.getElementById('cardRight');
+        
+        if (freshLeft) {
+            freshLeft.addEventListener('click', (e) => {
+                const urlAtual = freshLeft.getAttribute('data-url') || leftUrl;
+                handleSquareClick(e, urlAtual);
+            });
+            freshLeft.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const urlAtual = freshLeft.getAttribute('data-url') || leftUrl;
+                    handleSquareClick(e, urlAtual);
+                }
+            });
+            freshLeft.setAttribute('tabindex', '0');
+            freshLeft.setAttribute('role', 'button');
+            freshLeft.setAttribute('aria-label', 'Abrir localizador de dispositivo');
+            
+            // Reaplicar fallback da imagem esquerda
+            const imgLeft = freshLeft.querySelector('.card-image');
+            if (imgLeft && !imgLeft.hasAttribute('data-fallback-set')) {
+                imgLeft.setAttribute('data-fallback-set', 'true');
+                imgLeft.addEventListener('error', function() {
+                    if (this.src !== 'https://cdn-icons-png.flaticon.com/512/2838/2838912.png') {
+                        this.src = 'https://cdn-icons-png.flaticon.com/512/2838/2838912.png';
+                    }
+                });
+            }
+        }
+        
+        if (freshRight) {
+            freshRight.addEventListener('click', (e) => {
+                const urlAtual = freshRight.getAttribute('data-url') || rightUrl;
+                handleSquareClick(e, urlAtual);
+            });
+            freshRight.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    const urlAtual = freshRight.getAttribute('data-url') || rightUrl;
+                    handleSquareClick(e, urlAtual);
+                }
+            });
+            freshRight.setAttribute('tabindex', '0');
+            freshRight.setAttribute('role', 'button');
+            freshRight.setAttribute('aria-label', 'Abrir bloqueio remoto de dispositivo');
+            
+            // Reaplicar fallback da imagem direita (cadeado)
+            const imgRight = freshRight.querySelector('.card-image');
+            if (imgRight && !imgRight.hasAttribute('data-fallback-set')) {
+                imgRight.setAttribute('data-fallback-set', 'true');
+                imgRight.addEventListener('error', function() {
+                    if (this.src !== 'https://cdn-icons-png.flaticon.com/512/2972/2972715.png') {
+                        this.src = 'https://cdn-icons-png.flaticon.com/512/2972/2972715.png';
+                    }
+                });
+            }
+        }
+    }
+    
+    setupEvents();
+    
+    const styleInfo = document.createElement('style');
+    styleInfo.textContent = `
+        .crack-card:focus-visible {
+            outline: 3px solid #ffbf69;
+            outline-offset: 4px;
+            border-radius: 48px;
+        }
+    `;
+    document.head.appendChild(styleInfo);
+    
+    console.log("✅ Smart Localiza - Localizador | Bloqueio remoto");
+</script>
+</body>
+</html>
